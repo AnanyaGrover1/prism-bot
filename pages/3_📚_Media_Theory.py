@@ -95,9 +95,8 @@ with st.expander("Chain of thought"):
         "then omissions, and only then write the summary. Chain-of-thought "
         "prompting (Wei et al., 2022) showed that asking a language model to "
         "reason through intermediate steps improves its answers on complex "
-        "tasks. In the thesis, manual review found that this method gave the "
-        "best comparative summaries. The automated LLM-judge scores alone "
-        "rate the three methods about the same overall (around 3.6 out of 5).")
+        "tasks. In the thesis, it made the fewest mistakes in the manual "
+        "evaluation (12, against 20 for multi-agent and 30 for zero shot).")
 
 with st.expander("Multi-agent group chat"):
     st.write(
@@ -113,12 +112,32 @@ with st.expander("Multi-agent group chat"):
 with st.expander("How the methods were evaluated"):
     st.write(
         "For 20 Supreme Court cases, human-written comparative summaries served "
-        "as the ground truth. Each method's output was scored against it, "
-        "category by category, from 0 to 5, using an LLM as the judge. A manual "
-        "review of the outputs then judged their quality directly; it is the "
-        "manual review that favored chain of thought. Using a strong language "
-        "model to grade outputs against a reference is known as LLM-as-a-judge "
-        "(Zheng et al., 2023). Demo mode shows every score and output.")
+        "as the ground truth. The evaluation had two parts.")
+    st.write(
+        "**Automated scores.** GPT-4 scored each method's summary against the "
+        "ground truth, category by category, from 0 to 5. Using a strong "
+        "language model to grade outputs against a reference is known as "
+        "LLM-as-a-judge (Zheng et al., 2023). The three methods came out nearly "
+        "even, about 3.6 out of 5 each, so these scores served as a baseline. "
+        "Demo mode shows every score and output.")
+    st.write(
+        "**Manual evaluation.** Every summary was then checked against the "
+        "ground truth and the original articles, using thematic analysis to "
+        "count three kinds of mistakes: omissions of important details, "
+        "factual inaccuracies, and other errors.")
+    st.table({
+        "Method": ["Chain of Thought", "Multi-agent", "Zero shot"],
+        "Omissions": [7, 6, 10],
+        "Factual inaccuracies": [5, 13, 19],
+        "Other": [0, 1, 1],
+        "Total mistakes": [12, 20, 30],
+    })
+    st.write(
+        "Chain of thought made the fewest mistakes, mostly because it made far "
+        "fewer factual errors. A typical factual error was listing a claim made by "
+        "only one article as a point of agreement. None of the three methods caught "
+        "the small factual disagreements between articles that the human "
+        "summaries found.")
 
 st.header("Limits to keep in mind")
 st.write(
