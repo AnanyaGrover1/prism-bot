@@ -115,4 +115,4 @@ LLM answers are cached for a day and fetched pages for six hours (`st.cache_data
 
 ## 🌐 Try it
 
-[prismbot.streamlit.app](https://prismbot.streamlit.app/). It runs on a free tier. If the model is busy, open **Demo mode** to see saved comparisons.
+[prismchatbot.streamlit.app](https://prismchatbot.streamlit.app/). It runs on a free tier. If the model is busy, open **Demo mode** to see saved comparisons.
