@@ -35,7 +35,7 @@ To determine the most effective summarization technique, I utilized a dual-layer
 1. **LLM-as-a-Judge (Autograder):** A programmatic evaluation using `autograder.py` to score summaries.
 2. **Manual Evaluation:** Human-in-the-loop scoring (recorded in `evaluation_scores.csv`) to validate the autograder's findings and ensure nuanced qualitative analysis.
 
-**Key Finding:** The **Chain of Thought (CoT)** method consistently outperformed other approaches in creating high-quality, balanced comparative news summaries.
+**Key Finding:** In manual review, the **Chain of Thought (CoT)** method consistently outperformed the other approaches in creating high-quality, balanced comparative news summaries. The automated LLM-judge scores alone rate the three methods about the same overall (around 3.6 out of 5), so the manual review is what separates them.
 
 ## 🤖 Thesis model vs. public demo model
 
