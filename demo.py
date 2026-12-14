@@ -9,7 +9,7 @@ import llm
 
 DEMO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "demo_comparisons.json")
-DEMO_PAGE = "pages/🧪_Demo_Mode.py"
+DEMO_PAGE = "pages/2_🧪_Demo_Mode.py"
 
 
 @st.cache_data(show_spinner=False)

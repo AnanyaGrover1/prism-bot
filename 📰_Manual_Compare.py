@@ -20,11 +20,37 @@ setup_banner()
 st.subheader(
     "Enter the URLs of upto three different news articles on the same topic, which you wish to compare.")
 
+# Example article sets. All of these load on the live app (some news sites,
+# such as NPR, block requests from Streamlit Cloud).
+EXAMPLES = {
+    "Roe v. Wade overturned (CNN, Fox News)": [
+        "https://www.cnn.com/2022/06/24/politics/dobbs-mississippi-supreme-court-abortion-roe-wade/index.html",
+        "https://www.foxnews.com/politics/supreme-court-overturns-roe-v-wade-dobbs-v-jackson-womens-health-organization",
+        "",
+    ],
+    "Fed raises interest rates (Fox 29, NBC New York, GoodReturns)": [
+        "https://www.fox29.com/news/fed-rate-decision-interest-hike",
+        "https://www.nbcnewyork.com/news/national-international/how-the-fed-rate-hike-impacts-your-mortgage-car-loan-credit-card-and-student-debt/6549025/",
+        "https://www.goodreturns.in/personal-finance/us-fed-rates-hike-25-bps-what-gets-costlier-for-americans-auto-loans-credit-cards-mortgages-rates-1552445.html",
+    ],
+}
+
+
+def use_example(urls):
+    for key, value in zip(["url1", "url2", "url3"], urls):
+        st.session_state[key] = value
+
+
+st.caption("Or fill in an example, then pick a method below:")
+for label, example_urls in EXAMPLES.items():
+    st.button(label, on_click=use_example, args=(example_urls,),
+              icon=":material/article:")
+
 # Accept user input for the URLs
-url1 = st.text_input("Enter the first article's URL: ")
-url2 = st.text_input("Enter the second article's URL: ")
+url1 = st.text_input("Enter the first article's URL: ", key="url1")
+url2 = st.text_input("Enter the second article's URL: ", key="url2")
 # New line for optional third URL input
-url3 = st.text_input("Enter the third article's URL (optional): ")
+url3 = st.text_input("Enter the third article's URL (optional): ", key="url3")
 
 
 def process_articles(urls, mode):

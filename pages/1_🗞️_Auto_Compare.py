@@ -15,8 +15,19 @@ st.subheader(
     "Enter the URL of any news article. PRISM will compare and summarize it with alternate news coverage on the topic.")
 
 
+# An example that loads on the live app.
+EXAMPLE_URL = "https://www.fox29.com/news/fed-rate-decision-interest-hike"
+
+
+def use_example():
+    st.session_state["url"] = EXAMPLE_URL
+
+
+st.button("Fill in an example: Fed raises interest rates (Fox 29)",
+          on_click=use_example, icon=":material/article:")
+
 # Accept user input for a single URL.
-url = st.text_input("Enter the article's URL: ")
+url = st.text_input("Enter the article's URL: ", key="url")
 
 
 def get_article_headline(url):

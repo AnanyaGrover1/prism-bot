@@ -20,8 +20,9 @@ The core of this project compares three LLM architectures to determine which bes
 | `evaluation_scores.csv` | Raw data from the LLM-based autograder and manual evaluation. |
 | `summaries_pairs.csv` | Dataset containing the human written pairs of news summaries for comparison. |
 | `📰_Manual_Compare.py` | Main page of the **Streamlit Web App**: compare two or three news links you enter. |
-| `pages/🗞️_Auto_Compare.py` | Enter one link; PRISM finds other coverage and compares it. |
-| `pages/🧪_Demo_Mode.py` | Saved comparisons, including the thesis GPT-4 outputs. Works without a key. |
+| `pages/1_🗞️_Auto_Compare.py` | Enter one link; PRISM finds other coverage and compares it. |
+| `pages/2_🧪_Demo_Mode.py` | Saved comparisons, including the thesis GPT-4 outputs. Works without a key. |
+| `pages/3_📚_Media_Theory.py` | Optional reading: the media theory behind PRISM's five lenses and three methods. |
 | `llm.py` | The one place every LLM call goes through (provider set by settings). |
 | `news.py` | Article scraping and related-coverage search (Google News RSS, GDELT). |
 | `prompts.py` | The app's prompts, unchanged from the thesis. |
