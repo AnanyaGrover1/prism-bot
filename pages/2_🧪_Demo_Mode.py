@@ -21,7 +21,16 @@ with thesis_tab:
         "These are the outputs evaluated in the thesis. GPT-4 compared news "
         "coverage of 20 Supreme Court cases with three methods. Each section "
         "shows the human-written ground truth next to each method's output, "
-        "with the LLM-as-a-judge similarity score (0–5).")
+        "with an automated similarity score (0–5).")
+    st.info(
+        "**About the scores.** GPT-4 graded how closely each output matched "
+        "the human-written summary. These automated scores came out nearly even "
+        "across the three methods, so the thesis used them only as a baseline. "
+        "The main result came from a manual check of every output, which counted "
+        "mistakes: chain of thought made 12, multi-agent 20 and zero shot 30.",
+        icon=":material/info:")
+    st.page_link("pages/3_📚_Media_Theory.py",
+                 label="How the methods were evaluated", icon="📚")
     topics = data.get("thesis", [])
     if not topics:
         st.warning("No saved thesis results found. Run `python scripts/build_demo.py`.")
@@ -35,7 +44,7 @@ with thesis_tab:
             cols = st.columns(len(METHODS))
             for col, (key, label) in zip(cols, METHODS):
                 avg = sum(s[key] for s in scored) / len(scored)
-                col.metric(label, f"{avg:.1f} / 5")
+                col.metric(f"{label} · automated score", f"{avg:.1f} / 5")
 
         for section in example["sections"]:
             st.subheader(section["label"])
@@ -45,7 +54,7 @@ with thesis_tab:
             for tab, (key, label) in zip(tabs, METHODS):
                 with tab:
                     if section.get("scores"):
-                        st.caption(f"Similarity to ground truth: {section['scores'][key]:.0f} / 5")
+                        st.caption(f"Automated similarity score: {section['scores'][key]:.0f} / 5")
                     st.write(section[key])
 
 with live_tab:
