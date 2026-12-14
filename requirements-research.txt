@@ -1,0 +1,6 @@
+# Extra packages for the thesis scripts (multi-agent comparison, autograder).
+# Not needed by the Streamlit app.
+-r requirements.txt
+# ag2 0.12 is the maintained AutoGen 0.2 API ("import autogen").
+ag2[openai]==0.12.3
+pandas

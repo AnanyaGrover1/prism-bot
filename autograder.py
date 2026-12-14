@@ -1,9 +1,7 @@
 
-import os
 import pandas as pd
-from openai import OpenAI
 
-api_key = os.getenv("OPENAI_API_KEY")
+import llm
 
 # CSV Format: topic, category, ground_truth_summary, zero_shot, chain_of_thoughts, multiagent
 csv_file_path = 'summaries_pairs.csv'
@@ -22,22 +20,10 @@ def generate_prompt(topic, category, ground_truth, ai_generated):
     return prompt
 
 
-client = OpenAI()
-
 
 def query_for_similarity(tag, category, ground_truth, ai_generated):
     prompt = generate_prompt(tag, category, ground_truth, ai_generated)
-    response = client.chat.completions.create(
-        model="gpt-4-turbo-preview",
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0,
-        max_tokens=60,
-        n=1,
-        stop=None
-    )
-    score_text = response.choices[0].message.content.strip()
+    score_text = llm.chat(prompt, max_tokens=60, temperature=0)
     return int(score_text)  # Assuming GPT replies with a number directly.
 
 

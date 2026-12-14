@@ -19,7 +19,13 @@ The core of this project compares three LLM architectures to determine which bes
 | `compare_openai_3.py` | Implementation of **Chain of Thought (CoT)** and **Zero-Shot** logic. |
 | `evaluation_scores.csv` | Raw data from the LLM-based autograder and manual evaluation. |
 | `summaries_pairs.csv` | Dataset containing the human written pairs of news summaries for comparison. |
-| `📰_Manual_Compare.py` | Another page on the **Streamlit Web App** allowing for manually entering the news links to be compared |
+| `📰_Manual_Compare.py` | Main page of the **Streamlit Web App**: compare two or three news links you enter. |
+| `pages/🗞️_Auto_Compare.py` | Enter one link; PRISM finds other coverage and compares it. |
+| `pages/🧪_Demo_Mode.py` | Saved comparisons, including the thesis GPT-4 outputs. Works without a key. |
+| `llm.py` | The one place every LLM call goes through (provider set by settings). |
+| `news.py` | Article scraping and related-coverage search (Google News RSS, GDELT). |
+| `prompts.py` | The app's prompts, unchanged from the thesis. |
+| `scripts/build_demo.py` | Builds `demo_comparisons.json` for Demo mode. |
 
 ## 🧪 Evaluation Methodology
 
@@ -30,24 +36,83 @@ To determine the most effective summarization technique, I utilized a dual-layer
 
 **Key Finding:** The **Chain of Thought (CoT)** method consistently outperformed other approaches in creating high-quality, balanced comparative news summaries.
 
-## 🛠️ Setup & Installation
+## 🤖 Thesis model vs. public demo model
 
-1. Clone the repository:
+The thesis results (`summaries_pairs.csv`, `evaluation_scores.csv`) were produced with **OpenAI GPT-4**. To let anyone try PRISM for free, the public demo runs the **same prompts and comparison logic** on a free-tier model (Google's `gemini-3.6-flash` by default). Its output will differ from the thesis results. **Demo mode** in the app shows the original GPT-4 outputs and scores.
+
+All LLM calls go through `llm.py`, which uses the OpenAI Python SDK with a configurable `base_url`, so any OpenAI-compatible provider works.
+
+## 🛠️ Run locally
+
+Requires Python 3.11 or newer.
+
 ```bash
-git clone https://github.com/AnanyaGrover1/prism.git
-
-```
-
-
-2. Install dependencies:
-```bash
+git clone https://github.com/AnanyaGrover1/prism-bot.git
+cd prism-bot
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then add your key
+streamlit run 📰_Manual_Compare.py
 ```
 
-## 🛠️ Run the web app directly
+Without a key the app still opens: live comparisons are off and **Demo mode** works.
 
-Follow the streamlit link: prismbot.streamlit.app/
+For the thesis scripts (`compare_multichat.py`, `compare_2_agents.py`, `autograder.py`), also run `pip install -r requirements-research.txt`. Note that `autograder.py` rewrites `evaluation_scores.csv`.
 
-Note that you may need to add API keys (paid) for the News API and OpenAI API for the application to work as intended. 
+### LLM settings
 
+Set these in `.streamlit/secrets.toml`, as environment variables, or in a `.env` file:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | Any OpenAI-compatible endpoint |
+| `LLM_API_KEY` | none | Key for that endpoint (not needed for Ollama) |
+| `LLM_MODEL` | `gemini-3.6-flash` | Model name at that provider |
+| `LLM_REASONING_EFFORT` | `low` on Gemini, unset elsewhere | `low` / `medium` / `high` for thinking models |
+| `LLM_EXTRA_TOKENS` | `2048` | Extra output room so thinking models don't run out of tokens |
+
+**Default, Google Gemini (free, no credit card):** create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and set `LLM_API_KEY`. Free-tier limits are per Google Cloud project; see [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+
+**OpenRouter:**
+```toml
+LLM_BASE_URL = "https://openrouter.ai/api/v1"
+LLM_API_KEY = "your-openrouter-key"
+LLM_MODEL = "a-model-id-from-openrouter.ai/models"   # free models end in ":free"
+```
+
+**Ollama (local, free, no key):** install [Ollama](https://ollama.com), run `ollama pull llama3.1`, then:
+```toml
+LLM_BASE_URL = "http://localhost:11434/v1"
+LLM_MODEL = "llama3.1"
+```
+
+**Groq** also works (`https://api.groq.com/openai/v1`), but its free tier allows 8,000 tokens per minute. One comparison of three full articles can be larger than that.
+
+### Finding related coverage (Auto Compare)
+
+Auto Compare finds other coverage with free, keyless services: **Google News RSS** search first, then **Bing News RSS**, then the **GDELT DOC 2.0 API**. Google News links are encoded redirects that often can't be opened directly; when that happens PRISM uses the other two for the article links. GDELT allows one request every 5 seconds, so PRISM gives it at most about 20 seconds. It keeps 3–6 articles from outlets other than the one you entered and compares your article with the first two it can fetch.
+
+### Demo mode
+
+`demo_comparisons.json` holds the saved comparisons shown in Demo mode. To rebuild it:
+
+```bash
+python scripts/build_demo.py          # thesis GPT-4 results, no key needed
+python scripts/build_demo.py --live   # also save examples from the current model
+```
+
+LLM answers are cached for a day and fetched pages for six hours (`st.cache_data`), which saves free-tier quota.
+
+## ☁️ Deploy on Streamlit Community Cloud
+
+1. In the app's **Settings → Secrets**, paste your settings, at least:
+   ```toml
+   LLM_API_KEY = "your-gemini-api-key"
+   ```
+   `LLM_BASE_URL` and `LLM_MODEL` are optional and default to Gemini.
+2. Use Python 3.11 or newer for the app (chosen when the app is deployed).
+3. Reboot the app after changing secrets or requirements.
+
+## 🌐 Try it
+
+[prismbot.streamlit.app](https://prismbot.streamlit.app/). It runs on a free tier. If the model is busy, open **Demo mode** to see saved comparisons.

@@ -1,15 +1,8 @@
-import os
 import requests
 from bs4 import BeautifulSoup
 import streamlit as st
-import openai
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
-
-api_key = os.getenv("OPEN_API_KEY")
+import llm
 
 st.title("Compare news articles")
 
@@ -24,7 +17,7 @@ def fetch_article_content(url):
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     try:
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=20)
         response.raise_for_status()
 
         soup = BeautifulSoup(response.content, 'html.parser')
@@ -63,18 +56,8 @@ if st.button("Zero shot"):
             Comparison:
 """
 
-            response = openai.ChatCompletion.create(
-                model="gpt-4-1106-preview",
-                messages=[
-                    {"role": "user", "content": user_message}
-                ],
-                max_tokens=1000,  # Increased max_tokens in case articles are long
-                api_key=api_key
-            )
-
-            # Extract the "content" part under "choices" in the response
-            comparison_paragraph = response.choices[0].message['content'].strip(
-            )
+            # Increased max_tokens in case articles are long
+            comparison_paragraph = llm.chat(user_message, max_tokens=1000)
 
             # Display the comparison
             st.subheader("Comparison:")
@@ -124,18 +107,8 @@ if st.button("Chain of Thought"):
 
             Comparison:"""
 
-            response = openai.ChatCompletion.create(
-                model="gpt-4-1106-preview",
-                messages=[
-                    {"role": "user", "content": user_message}
-                ],
-                max_tokens=1000,  # Increased max_tokens in case articles are long
-                api_key=api_key
-            )
-
-            # Extract the "content" part under "choices" in the response
-            comparison_paragraph = response.choices[0].message['content'].strip(
-            )
+            # Increased max_tokens in case articles are long
+            comparison_paragraph = llm.chat(user_message, max_tokens=1000)
 
             # Display the comparison
             st.subheader("Comparison:")
@@ -173,18 +146,8 @@ if st.button("PanelGPT"):
 
             Comparison:"""
 
-            response = openai.ChatCompletion.create(
-                model="gpt-4-1106-preview",
-                messages=[
-                    {"role": "user", "content": user_message}
-                ],
-                max_tokens=1000,  # Increased max_tokens in case articles are long
-                api_key=api_key
-            )
-
-            # Extract the "content" part under "choices" in the response
-            comparison_paragraph = response.choices[0].message['content'].strip(
-            )
+            # Increased max_tokens in case articles are long
+            comparison_paragraph = llm.chat(user_message, max_tokens=1000)
 
             # Display the comparison
             st.subheader("Comparison:")

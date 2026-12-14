@@ -1,25 +1,12 @@
-import os
 import autogen
 import requests
-from openai import OpenAI
 from bs4 import BeautifulSoup
 
 
-from dotenv import load_dotenv
+import llm
 
-load_dotenv()
-
-
-api_key = os.getenv("OPEN_API_KEY")
-
-config_list = [
-    {
-        'model': 'gpt-4-1106-preview',
-        'api_key': api_key
-
-
-    }
-]
+# Same LLM_BASE_URL / LLM_API_KEY / LLM_MODEL settings as the app (llm.py).
+config_list = llm.autogen_config_list()
 
 llm_config = {
     "timeout": 600,
