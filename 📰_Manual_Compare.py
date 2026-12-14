@@ -39,11 +39,16 @@ def process_articles(urls, mode):
 
     # Fetch content for non-empty URLs
     with st.spinner("Fetching articles..."):
-        article_contents = [fetch_article_content(url) for url in urls if url]
+        fetched = [(url, fetch_article_content(url)) for url in urls if url]
 
-    if not all(article_contents):
-        st.warning("Could not fetch content from one or more URLs.")
+    failed = [url for url, content in fetched if not content]
+    if failed:
+        st.warning(
+            "Could not fetch content from: " + ", ".join(failed) + ". Some news "
+            "sites block automated requests or need a subscription. Please try "
+            "an article on the same story from a different outlet.")
         return
+    article_contents = [content for _, content in fetched]
 
     # Concatenate article contents for the user message
     articles_comparison_texts = "\n\n".join(

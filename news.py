@@ -69,7 +69,7 @@ def fetch_article_content(url):
     except requests.exceptions.RequestException as e:
         # print statements for error
         print(
-            f"BeautifulSoup method failed for {url}. Error: {e}. Attempting newspaper3k...")
+            f"BeautifulSoup method failed for {url}. Error: {e}. Attempting newspaper3k...", flush=True)
 
     # If BeautifulSoup method didn't work, fallback to newspaper3k
     try:
@@ -80,7 +80,7 @@ def fetch_article_content(url):
     except Exception as e:
         # If newspaper3k also fails, then print an error message
         print(
-            f"Could not fetch article content from {url} using both BeautifulSoup and newspaper3k. Error: {e}.")
+            f"Could not fetch article content from {url} using both BeautifulSoup and newspaper3k. Error: {e}.", flush=True)
         return None
 
 
@@ -207,7 +207,7 @@ def _gdelt_request(query, deadline):
         text = response.text.strip()
         if not text.startswith("{"):
             # GDELT answers bad queries with a plain-text message.
-            print(f"GDELT message for {query!r}: {text[:200]}")
+            print(f"GDELT message for {query!r}: {text[:200]}", flush=True)
             return []
         return [{"url": a["url"], "title": a.get("title", ""),
                  "outlet": outlet_of(a["url"]), "source": "GDELT"}
